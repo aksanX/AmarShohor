@@ -1,0 +1,159 @@
+// AmarShohor - Prisma Schema
+// Run `npx prisma migrate dev --name init` after pasting your Supabase DATABASE_URL into .env
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CITIZEN
+  VOLUNTEER
+}
+
+enum Priority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum ReportStatus {
+  PENDING
+  COMMUNITY_REVIEW
+  VALIDATED
+  ASSIGNED
+  IN_PROGRESS
+  RESOLVED
+  CONFIRMED
+  CLOSED
+  UNDER_REVIEW // too many scam reports
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  role          Role     @default(CITIZEN)
+  reputation    Float    @default(0)
+  createdAt     DateTime @default(now())
+
+  reports       Report[]      @relation("ReportedBy")
+  votes         Vote[]
+  scamReports   ScamReport[]
+  comments      Comment[]
+  tasksTaken    Task[]        @relation("VolunteerTasks")
+  ratingsGiven  Rating[]      @relation("RatingsGiven")
+  ratingsGot    Rating[]      @relation("RatingsReceived")
+  notifications Notification[]
+}
+
+model Report {
+  id          String       @id @default(uuid())
+  title       String
+  description String
+  category    String
+  imageUrl    String?
+  latitude    Float
+  longitude   Float
+  priority    Priority     @default(MEDIUM)
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now())
+
+  reporterId  String
+  reporter    User         @relation("ReportedBy", fields: [reporterId], references: [id])
+
+  votes       Vote[]
+  scamReports ScamReport[]
+  comments    Comment[]
+  task        Task?
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+
+  @@unique([userId, reportId]) // one upvote per user per report
+}
+
+model ScamReport {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+
+  @@unique([userId, reportId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+}
+
+enum TaskStatus {
+  OPEN
+  ACCEPTED
+  IN_PROGRESS
+  RESOLVED
+  CONFIRMED
+}
+
+model Task {
+  id             String     @id @default(uuid())
+  status         TaskStatus @default(OPEN)
+  proofImageUrl  String?
+  acceptedAt     DateTime?
+  resolvedAt     DateTime?
+  confirmedAt    DateTime?
+
+  reportId       String     @unique
+  report         Report     @relation(fields: [reportId], references: [id])
+
+  volunteerId    String?
+  volunteer      User?      @relation("VolunteerTasks", fields: [volunteerId], references: [id])
+
+  rating         Rating?
+}
+
+model Rating {
+  id          String   @id @default(uuid())
+  score       Int      // 1-5
+  createdAt   DateTime @default(now())
+
+  taskId      String   @unique
+  task        Task     @relation(fields: [taskId], references: [id])
+
+  raterId     String
+  rater       User     @relation("RatingsGiven", fields: [raterId], references: [id])
+  volunteerId String
+  volunteer   User     @relation("RatingsReceived", fields: [volunteerId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
