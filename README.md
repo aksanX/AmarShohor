@@ -2,6 +2,10 @@
 
 
 A community-driven urban issue reporting and management platform for Bangladesh.
+The goal is to create a scalable digital ecosystem where citizens actively contribute to improving their cities while promoting transparency, accountability, and faster response to civic problems.
+The application combines concepts from social media platforms, community forums, location-based services, crowdsourcing systems, and volunteer management into one unified platform.
+
+
 
 ## Tech Stack
 
