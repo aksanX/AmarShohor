@@ -20,4 +20,13 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth };
+// Use after requireAuth on routes only volunteers should hit (accepting a task, etc).
+// Works for both a registered VOLUNTEER and a CITIZEN who opted in via /become-volunteer.
+function requireVolunteer(req, res, next) {
+  if (!req.user || !req.user.isVolunteer) {
+    return res.status(403).json({ success: false, error: 'Volunteer access required' });
+  }
+  next();
+}
+
+module.exports = { requireAuth, requireVolunteer };

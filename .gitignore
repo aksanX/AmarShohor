@@ -4,3 +4,7 @@ dist/
 build/
 .DS_Store
 *.log
+
+# local-only SQLite preview DB (see RUNNING_LOCALLY.md) - never used by the real app
+backend/prisma-local/*.db
+backend/prisma-local/migrations/

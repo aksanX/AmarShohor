@@ -1,0 +1,132 @@
+// LOCAL-ONLY schema for previewing the app on your machine against a throwaway
+// SQLite file instead of the real Supabase database. Never used by the deployed
+// app, never migrated against Supabase. Same models as schema.prisma, except
+// enums are plain strings (SQLite has no native enum type).
+//
+// See RUNNING_LOCALLY.md for the commands to use this.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(uuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  role          String   @default("CITIZEN")
+  isVolunteer   Boolean  @default(false)
+  reputation    Float    @default(0)
+  createdAt     DateTime @default(now())
+
+  reports       Report[]      @relation("ReportedBy")
+  votes         Vote[]
+  scamReports   ScamReport[]
+  comments      Comment[]
+  tasksTaken    Task[]        @relation("VolunteerTasks")
+  ratingsGiven  Rating[]      @relation("RatingsGiven")
+  ratingsGot    Rating[]      @relation("RatingsReceived")
+  notifications Notification[]
+}
+
+model Report {
+  id          String   @id @default(uuid())
+  title       String
+  description String
+  category    String
+  imageUrl    String?
+  latitude    Float
+  longitude   Float
+  priority    String   @default("MEDIUM")
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+
+  reporterId  String
+  reporter    User     @relation("ReportedBy", fields: [reporterId], references: [id])
+
+  votes       Vote[]
+  scamReports ScamReport[]
+  comments    Comment[]
+  task        Task?
+}
+
+model Vote {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+
+  @@unique([userId, reportId])
+}
+
+model ScamReport {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+
+  @@unique([userId, reportId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  text      String
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  reportId  String
+  report    Report   @relation(fields: [reportId], references: [id])
+}
+
+model Task {
+  id             String     @id @default(uuid())
+  status         String     @default("OPEN")
+  proofImageUrl  String?
+  acceptedAt     DateTime?
+  resolvedAt     DateTime?
+  confirmedAt    DateTime?
+
+  reportId       String     @unique
+  report         Report     @relation(fields: [reportId], references: [id])
+
+  volunteerId    String?
+  volunteer      User?      @relation("VolunteerTasks", fields: [volunteerId], references: [id])
+
+  rating         Rating?
+}
+
+model Rating {
+  id          String   @id @default(uuid())
+  score       Int
+  createdAt   DateTime @default(now())
+
+  taskId      String   @unique
+  task        Task     @relation(fields: [taskId], references: [id])
+
+  raterId     String
+  rater       User     @relation("RatingsGiven", fields: [raterId], references: [id])
+  volunteerId String
+  volunteer   User     @relation("RatingsReceived", fields: [volunteerId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+}
