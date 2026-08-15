@@ -1,0 +1,229 @@
+/* Shared styling for the Login and Signup pages. */
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+.auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--body);
+}
+
+.auth-back:hover {
+  color: var(--teal);
+}
+
+.auth-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 44px 20px 64px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 34px;
+}
+
+.auth-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.auth-head h1 {
+  font-size: 25px;
+  margin: 14px 0 8px;
+}
+
+.auth-head p {
+  font-size: 14px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.field-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+.field-input:focus-within {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(14, 138, 124, 0.13);
+}
+
+.field-input .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.field-input input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  padding: 11px 0;
+  font: inherit;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: transparent;
+  min-width: 0;
+}
+
+.field-input input::placeholder {
+  color: #a9b4b9;
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* Role picker (signup only) */
+
+.role-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.role-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: border-color 0.16s, background 0.16s;
+}
+
+.role-option:hover {
+  border-color: #bcd6d1;
+}
+
+.role-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.role-option .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.role-option span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.role-option strong {
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.role-option small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.role-option.is-selected {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+}
+
+.role-option.is-selected .icon {
+  color: var(--teal);
+}
+
+/* Feedback */
+
+.auth-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.auth-error .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.auth-alt {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  font-size: 13.5px;
+}
+
+.auth-alt a {
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.auth-alt a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 520px) {
+  .auth-card {
+    padding: 26px 20px;
+  }
+
+  .role-options {
+    grid-template-columns: 1fr;
+  }
+}
